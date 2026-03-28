@@ -1,3 +1,5 @@
+//Compiler warns without this here for some reason, even though I dont use any of the functions it enables. I guess it just needs to be there for some of the headers to work or something?
+#define _POSIX_C_SOURCE 200809L
 #include <stdio.h>      
 #include <stdlib.h>    
 #include <string.h>     
@@ -159,7 +161,7 @@ int readFile(fileData *file) {
             }
             // If this is a valid word character, add it to the current word.
             else if (countsAsWordChar(c)) {
-                if (word_len + 1 >= word_cap) {
+                if (word_len + 2 >= word_cap) {
                     if (word_cap == 0) {
                         word_cap = 16;
                     } else {
@@ -392,8 +394,8 @@ int main(int argc, char **argv) {
 
     // The program needs at least one file or directory argument.
     if (argc < 2) {
-        printf("No arguments found. usage: %s file_or_dir [file_or_dir ...]\n", argv[0]);
-        return 1;
+        fprintf(stderr, "usage: %s file_or_dir [file_or_dir ...]\n", argv[0]);
+        return EXIT_FAILURE;
     }
 
     // Process every argument.
@@ -415,9 +417,9 @@ int main(int argc, char **argv) {
     }
     //Two or less files means no comparisons to make, so print error and exit
     if (files.size < 2) {
-        printf("error: fewer than two files found\n");
+        fprintf(stderr, "error: fewer than two files found\n");
         freeFileList(&files);
-        return 1;
+        return EXIT_FAILURE;
     }
     // Number of unordered pairs is n(n-1)/2.
     result_count = files.size * (files.size - 1) / 2;

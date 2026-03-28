@@ -1,2 +1,37 @@
-Names:  Mohammad Khan, [Redacted]
-NetIDs: mkk126, [Redacted]
+Names:  Mohammad Khan, [REDACTED}
+NetIDs: mkk126, [REDACTED]
+
+Design Notes:
+  Words are stored per file in a sorted linked list. This makes JSD
+  computation efficient since both lists can be walked simultaneously in
+  a single O(n+m) pass without any extra sorting step. The word buffer
+  grows dynamically via realloc so there is no hardcoded maximum word
+  length. The file list also grows dynamically, starting at capacity 8
+  and doubling as needed. File traversal uses stat() to distinguish
+  regular files from directories. Files given as explicit arguments bypass
+  the .txt suffix check; only files discovered through directory traversal
+  are filtered by suffix.
+
+Testing Plan:
+  1. Figure 1 verification: ran compare on two small files containing
+     "hi there hi there" and "hi hi out there" and confirmed output
+     matched the expected JSD of ~0.39451 from the spec.
+  2. Explicit file argument: passed a non-.txt file directly and confirmed
+     it was included regardless of suffix.
+  3. Directory traversal: created a directory with .txt files in nested
+     subdirectories and confirmed all were found; non-.txt files and a
+     .c file in the same directory were excluded.
+  4. Hidden files: placed a .hidden.txt file in a test directory and
+     confirmed it was skipped at every level of traversal.
+  5. Empty file: created a .txt file with no words and confirmed it was
+     silently skipped and did not cause a division-by-zero or bad output.
+  6. No trailing newline: created a file with no newline at the end and
+     confirmed the last word was not dropped.
+  7. Duplicate path: passed the same file both explicitly and via its
+     parent directory and confirmed it only appeared once in the analysis.
+  8. Fewer than two files: confirmed the program prints an error to stderr
+     and exits with a nonzero status.
+  9. Unreadable file: confirmed perror is called and the program continues
+     processing the remaining files.
+  10. Memory check: compiled with -fsanitize=address,undefined and ran all
+      test cases above; no leaks or undefined behavior were reported.
